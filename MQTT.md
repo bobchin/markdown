@@ -262,7 +262,7 @@ Message Queuing Telemetry Transport.
 
 ## MicroPython で使う
 
-- [Picoを使用してAWS IoTに接続する](https://qiita.com/WIZnet/items/b88f6cfdff318d9498e5)
+- [Picoを使用してAWS IoTに接続する](https://zenn.dev/bloomblock_blog/articles/pico-w-aws-iot-core)
   - [Wiznet W5100S-EVB-Pico](https://micropython.org/download/W5100S_EVB_PICO/)
   - [Sample Source](https://github.com/renakim/W5100S-EVB-Pico-Micropython/blob/main/examples/AWS/main.py)
 
@@ -403,3 +403,16 @@ if __name__ == "__main__":
       - ex) Pub QoS0, Sub QoS1 => QoS0
 
 - Retained Messages
+
+Publish/SubscribeパターンはSubscribeを開始するまでにPublishされたメッセージは届きません。  
+なので、状況によっては（Publishのインターバルが長い場合など）、Subscribe開始後、無応答のような状況が発生してしまいます。  
+これを避けるために、Retained Messagesを使用します。  
+すると、ブローカーは最後にPublishされたメッセージを保持して、新しいSubscribeを受けるとそのメッセージを通知します  
+
+- LWT（Last Will and Testament）
+
+パブリッシャーは、MQTTブローカーと接続したときに Last Will and Testament（遺言） という情報を追加することができます。  
+意図しない原因でパブリッシャーと通信できなくなった場合に、ブローカーはLWTに指定されたメッセージをサブスクライバーへ送信します。  
+サブスクライバーはこのメッセージを受信することで、対象のパブリッシャーが意図しない原因で停止していることがわかります。  
+
+クライアントが正しい DISCONNECT メッセージで正しく切断された場合、ブローカーは保存された LWT メッセージを破棄します  
